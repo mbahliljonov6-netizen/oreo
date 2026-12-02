@@ -1,0 +1,9 @@
+{
+  "name": "koreaneasy",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KoreanEasy AI Korean companion for international students",
+  "engines": {
+    "node": ">=18"
+  }
+}

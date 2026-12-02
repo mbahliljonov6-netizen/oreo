@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172b">
+<meta name="description" content="KoreanEasy — your AI companion for understanding Korean university notices and messages.">
+<title>KoreanEasy — AI Korean Companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#080d1b;--surface:rgba(18,27,49,.78);--surface2:#151f38;--text:#f3f6ff;--muted:#a4b1ce;--line:rgba(174,194,255,.16);--primary:#8b7cff;--cyan:#55d9e8;--pink:#f28acb;--good:#67e5b1;--danger:#ff8195;--shadow:0 24px 80px rgba(0,0,0,.35)}
+:root[data-theme="light"]{color-scheme:light;--bg:#eef3ff;--surface:rgba(255,255,255,.82);--surface2:#f7f9ff;--text:#17213b;--muted:#65718d;--line:rgba(59,78,130,.15);--primary:#6958e8;--cyan:#079eb4;--pink:#d64da7;--good:#078c68;--danger:#d63f5c;--shadow:0 24px 70px rgba(52,67,112,.13)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-2;border-radius:50%;filter:blur(80px);opacity:.33;pointer-events:none}
+body:before{width:480px;height:480px;top:-160px;left:-140px;background:#624be8}
+body:after{width:520px;height:520px;right:-180px;top:32%;background:#087f9e}
+.aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(113,94,255,.14),transparent 48%),radial-gradient(ellipse at 80% 90%,rgba(24,210,207,.09),transparent 38%)}
+.shell{width:min(1120px,calc(100% - 36px));margin:auto;padding:24px 0 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#42d5df);box-shadow:0 8px 30px #7564ef55}
+.logo svg{width:27px;height:27px}
+.brand-name{font:800 20px Manrope,sans-serif;letter-spacing:-.7px}.brand-tag{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill,.icon-btn,.select,.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:13px}
+.pill{padding:9px 13px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.clock{font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;cursor:pointer;transition:.25s}
+.icon-btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 0 22px #8678ff44}
+.icon-btn svg{width:19px;height:19px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;margin:0 0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good)}
+h1{font:800 clamp(38px,6vw,66px)/1.04 Manrope,sans-serif;letter-spacing:-3px;margin:14px 0 16px}
+.gradient-text{background:linear-gradient(100deg,var(--text) 10%,#a99aff 48%,#5be0e3 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy{font-size:16px;line-height:1.75;color:var(--muted);max-width:590px;margin:0}
+.hero-art{min-height:205px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#7e6aff24,#41d8e022),var(--surface);box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.orbit{width:156px;height:156px;border:1px solid #a99aff66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 60px #7968ff33;animation:float 6s ease-in-out infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;width:190px;height:190px;border:1px dashed #74dfe355;border-radius:50%;animation:spin 24s linear infinite}
+.orbit:after{width:225px;height:225px;border-color:#d98edc44;animation-direction:reverse}
+.orbit-core{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#8979ff,#45d6df);display:grid;place-items:center;font-size:39px;box-shadow:0 12px 45px #7162ed77}
+.float-chip{position:absolute;padding:9px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+.chip-a{top:25px;left:22px}.chip-b{right:18px;bottom:27px}
+@keyframes float{50%{transform:translateY(-9px)}}@keyframes spin{to{transform:rotate(360deg)}}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.panel-title{font:750 18px Manrope,sans-serif;letter-spacing:-.4px;margin:0}
+.panel-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.step{font-size:11px;font-weight:800;color:var(--primary);background:#8b7cff1b;padding:7px 10px;border-radius:9px;letter-spacing:1px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 9px}
+textarea,.select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;outline:none;transition:.2s}
+textarea{min-height:174px;resize:vertical;line-height:1.65}
+textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #8b7cff20}
+textarea::placeholder{color:var(--muted)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.select{cursor:pointer;padding:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.btn{padding:12px 17px;font:700 13px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.btn:before{content:"";position:absolute;inset:-60% -20%;background:linear-gradient(110deg,transparent 35%,#ffffff28 50%,transparent 65%);transform:translateX(-100%);transition:transform .65s}
+.btn:hover:before{transform:translateX(100%)}.btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 8px 28px #7868ee33}
+.btn-primary{background:linear-gradient(105deg,#7564ef,#438fdb 58%,#24b8bd);border:0;color:white;box-shadow:0 8px 25px #6559dc55}
+.btn-primary:hover{box-shadow:0 12px 35px #6559dc88}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn svg{width:17px;height:17px}
+.status{min-height:22px;margin:13px 0 0;font-size:13px;color:var(--muted)}.status.error{color:var(--danger)}.status.ok{color:var(--good)}
+.result{margin-top:18px;display:grid;gap:13px}
+.result-card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:17px;animation:appear .45s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-card h3{font:750 14px Manrope;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.result-card p{margin:0;line-height:1.7;color:var(--muted);font-size:14px;white-space:pre-wrap}
+.word{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.word:first-child{border:0;padding-top:0}.word strong{color:var(--cyan);font-size:14px}
+.quiz-item{padding:11px 0;border-top:1px solid var(--line);font-size:13px}.quiz-item:first-child{border:0;padding-top:0}.answer{display:none;color:var(--good);padding:8px 10px;background:#36c99a12;border-radius:9px;margin-top:8px}.answer.show{display:block}
+.small-btn{border:0;background:#8b7cff20;color:var(--primary);padding:6px 10px;border-radius:8px;font-weight:700;margin-top:8px;cursor:pointer}
+.side-stack{display:grid;gap:16px}
+.clock-card{background:linear-gradient(135deg,#7867ef22,#40d4d822),var(--surface)}
+.time-big{font:800 34px Manrope;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;margin:9px 0 2px}
+.date-line{font-size:12px;color:var(--muted)}
+.time-zone{font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.uni-card{background:linear-gradient(140deg,#1d3762aa,#25315a55),var(--surface)}
+:root[data-theme="light"] .uni-card{background:linear-gradient(140deg,#e1e9ff,#effaff)}
+.uni-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#ffffff18;font-size:19px;margin-bottom:12px}
+.uni-card p,.history-card p{font-size:12px;line-height:1.65;color:var(--muted)}
+.history-list{display:grid;gap:9px;max-height:330px;overflow:auto}
+.history-item{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;text-align:left;color:var(--text);transition:.2s}
+.history-item:hover{border-color:var(--primary);transform:translateX(3px)}
+.history-item strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item span{font-size:10px;color:var(--muted)}
+.empty{color:var(--muted);font-size:12px;padding:10px 0}
+.history-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.text-btn{border:0;background:none;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
+.footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:26px;padding:0 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero-art{min-height:180px}.grid-main{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}.history-card{grid-column:1/-1}}
+@media(max-width:560px){.shell{width:min(100% - 22px,1120px);padding-top:14px}.topbar{margin-bottom:25px}.brand-tag{display:none}.top-actions{gap:6px}.pill{padding:8px 10px}.hero{gap:17px}h1{letter-spacing:-2px}.hero-art{min-height:155px}.panel{padding:17px;border-radius:18px}.form-row{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr}.history-card{grid-column:auto}.time-big{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="shell">
+<header class="topbar">
+  <a class="brand" href="#" aria-label="KoreanEasy home">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 5.5h11v11H4z" fill="#fff" fill-opacity=".18"/><path d="M8 2.5h12v12H8z" fill="#fff" fill-opacity=".28"/><path d="M6 9h12v12H6z" fill="#fff" fill-opacity=".12"/><path d="M9 12h6M9 15h6"/></svg></span>
+    <span><span class="brand-name">KoreanEasy</span><span class="brand-tag" style="display:block">AI KOREAN COMPANION</span></span>
+  </a>
+  <div class="top-actions">
+    <div class="pill"><span class="dot"></span><span id="liveLabel">Seoul time</span><strong class="clock" id="topClock">--:--:--</strong></div>
+    <button class="icon-btn" id="themeBtn" title="Change theme" aria-label="Change theme">☼</button>
+    <button class="icon-btn" id="historyJump" title="Notification history" aria-label="Notification history">♧</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span> YOUR SMART CAMPUS SIDEKICK</div>
+    <h1>Understand Korea.<br><span class="gradient-text">Feel at home.</span></h1>
+    <p class="hero-copy">Turn Korean university notices, SMS messages and everyday announcements into clear next steps. Learn key words, check deadlines and practise with AI.</p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span class="float-chip chip-a">✦ AI-powered learning</span>
+    <div class="orbit"><div class="orbit-core">📚</div></div>
+    <span class="float-chip chip-b">안녕 · Hello · Salom</span>
+  </div>
+</section>
+
+<div class="grid-main">
+  <main class="panel">
+    <div class="panel-head"><div><h2 class="panel-title">Your Korean assistant</h2><div class="panel-sub">Paste a notice or SMS to understand it instantly.</div></div><span class="step">01 / ANALYZE</span></div>
+    <label for="inp">Korean message or announcement</label>
+    <textarea id="inp" maxlength="3000" placeholder="예: 장학금 신청 기간은 12월 10일까지입니다. 신청서를 제출해 주세요."></textarea>
+    <div class="form-row">
+      <div><label for="lang">Explain in</label>
+        <select class="select" id="lang">
+          <option value="Uzbek">🇺🇿 O‘zbekcha</option><option value="English">🇬🇧 English</option>
+          <option value="Russian">🇷🇺 Русский</option><option value="Chinese (Simplified)">🇨🇳 简体中文</option>
+          <option value="Vietnamese">🇻🇳 Tiếng Việt</option><option value="Mongolian">🇲🇳 Монгол</option>
+          <option value="Nepali">🇳🇵 नेपाली</option><option value="Indonesian">🇮🇩 Bahasa Indonesia</option>
+          <option value="Japanese">🇯🇵 日本語</option><option value="Thai">🇹🇭 ไทย</option>
+          <option value="Khmer">🇰🇭 ភាសាខ្មែរ</option><option value="Filipino">🇵🇭 Filipino</option>
+          <option value="Bengali">🇧🇩 বাংলা</option><option value="Urdu">🇵🇰 اردو</option>
+        </select>
+      </div>
+      <div><label for="mode">What do you need?</label>
+        <select class="select" id="mode"><option value="full">Full explanation + words + quiz</option><option value="sms">SMS / authenticity guidance</option><option value="deadline">Deadlines & important actions</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="go"><span>✦</span> Explain with AI</button>
+      <button class="btn" id="ex">↗ Try an example</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Your text stays in this browser until you choose to analyze it.</p>
+    <section class="result" id="out" hidden>
+      <div class="result-card"><h3>✧ Simple explanation</h3><p id="sum"></p></div>
+      <div class="result-card"><h3>⌁ Important dates & actions</h3><p id="actionsText"></p></div>
+      <div class="result-card"><h3>✦ 5 key Korean words</h3><div id="words"></div></div>
+      <div class="result-card"><h3>◈ Quick quiz</h3><div id="quiz"></div></div>
+      <div class="actions"><button class="btn" id="copy">Copy result</button></div>
+    </section>
+  </main>
+
+  <aside class="side-stack">
+    <section class="panel clock-card">
+      <div class="time-zone">● Korea Standard Time</div><div class="time-big" id="sideClock">--:--:--</div><div class="date-line" id="sideDate">Loading date…</div>
+      <div class="panel-sub" style="margin-top:14px">Current local time in South Korea · Asia/Seoul</div>
+    </section>
+    <section class="panel uni-card">
+      <div class="uni-icon">🎓</div><h2 class="panel-title">Joongbu University</h2>
+      <p>Received a university SMS? Open the official Joongbu SSO portal independently to check your student account and related notices.</p>
+      <a class="btn btn-primary" style="text-decoration:none;width:100%" href="https://sso.joongbu.ac.kr/authentication/idpw/idPwLogin.html" target="_blank" rel="noopener noreferrer">Open official university login ↗</a>
+      <p style="margin-bottom:0">Security tip: KoreanEasy cannot verify an SMS sender or confirm that a message is genuine. Never enter your password or OTP here. Open the official university site yourself, not through an SMS link.</p>
+    </section>
+    <section class="panel history-card" id="historyPanel">
+      <div class="history-actions"><div><h2 class="panel-title">Notification history</h2><div class="panel-sub">Saved on this device only</div></div><button class="text-btn" id="clearHistory">Clear all</button></div>
+      <div class="history-list" id="historyList"><div class="empty">No analyzed messages yet. Your recent checks will appear here.</div></div>
+    </section>
+  </aside>
+</div>
+<footer class="footer"><span>© Team Oreo · KoreanEasy</span><span>Learn clearly. Act confidently. Stay safe.</span></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const EXAMPLE="2026학년도 2학기 기말 과제는 11월 30일 오후 11시 59분까지 학습관리시스템(LMS)에 제출해야 합니다. 마감 이후 제출은 감점되며, 파일 형식은 docx 또는 pdf만 가능합니다.";
+let last=null, themeMode=localStorage.getItem("ke-theme-mode")||"auto";
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+function updateClock(){
+ const now=new Date(), time=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+ const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+ $("topClock").textContent=time;$("sideClock").textContent=time;$("sideDate").textContent=date;
+}
+setInterval(updateClock,1000);updateClock();
+function applyTheme(){
+ let theme=themeMode;
+ if(theme==="auto")theme=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+ document.documentElement.dataset.theme=theme;
+ $("themeBtn").textContent=themeMode==="auto"?"◐":themeMode==="light"?"☀":"☾";
+ $("themeBtn").title="Theme: "+themeMode+" (click to change)";
+}
+$("themeBtn").onclick=()=>{themeMode=themeMode==="auto"?"light":themeMode==="light"?"dark":"auto";localStorage.setItem("ke-theme-mode",themeMode);applyTheme()};
+applyTheme();
+$("ex").onclick=()=>{$("inp").value=EXAMPLE;$("inp").focus()};
+$("clear").onclick=()=>{$("inp").value="";$("out").hidden=true;$("status").textContent="Text cleared.";$("status").className="status"};
+$("historyJump").onclick=()=>$("historyPanel").scrollIntoView({behavior:"smooth",block:"center"});
+function getHistory(){try{return JSON.parse(localStorage.getItem("ke-history")||"[]")}catch{return []}}
+function saveHistory(text,result){
+ const items=getHistory();items.unshift({text:text.slice(0,180),summary:(result.summary||"").slice(0,220),time:new Date().toISOString(),language:$("lang").value});
+ localStorage.setItem("ke-history",JSON.stringify(items.slice(0,20)));renderHistory();
+}
+function renderHistory(){
+ const list=$("historyList"),items=getHistory();list.textContent="";
+ if(!items.length){list.innerHTML='<div class="empty">No analyzed messages yet. Your recent checks will appear here.</div>';return}
+ items.forEach(item=>{const b=document.createElement("button");b.className="history-item";const strong=document.createElement("strong");strong.textContent=item.text;const span=document.createElement("span");span.textContent=new Date(item.time).toLocaleString()+" · "+item.language;b.append(strong,span);b.onclick=()=>{$("inp").value=item.text;$("inp").focus();toast("Message restored. Analyze it again to refresh the result.")};list.append(b)});
+}
+$("clearHistory").onclick=()=>{if(confirm("Clear all locally saved notification history?")){localStorage.removeItem("ke-history");renderHistory();toast("History cleared.")}};
+renderHistory();
+function render(r){
+ $("sum").textContent=r.summary||"";
+ const important=r.important||{};
+ const lines=[];
+ if(important.deadline)lines.push("Deadline: "+important.deadline);
+ if(important.date_time)lines.push("Date / time: "+important.date_time);
+ if(important.place)lines.push("Place: "+important.place);
+ if(Array.isArray(important.actions))important.actions.forEach((x,i)=>lines.push((i+1)+". "+x));
+ if(!lines.length)lines.push("No specific deadline or action was identified. Read the original message carefully.");
+ $("actionsText").textContent=lines.join("\n");
+ const w=$("words");w.textContent="";
+ (r.words||[]).forEach(x=>{const d=document.createElement("div");d.className="word";const strong=document.createElement("strong");strong.textContent=x.ko+" · ";d.append(strong,document.createTextNode((x.meaning||"")+(x.note?" — "+x.note:"")));w.append(d)});
+ const q=$("quiz");q.textContent="";
+ (r.quiz||[]).forEach((x,i)=>{const d=document.createElement("div");d.className="quiz-item";const p=document.createElement("div");p.textContent=(i+1)+". "+x.question;const a=document.createElement("div");a.className="answer";a.textContent="Answer: "+x.answer;const b=document.createElement("button");b.className="small-btn";b.textContent="Show answer";b.onclick=()=>{a.classList.toggle("show");b.textContent=a.classList.contains("show")?"Hide answer":"Show answer"};d.append(p,b,a);q.append(d)});
+ $("out").hidden=false;
+}
+$("go").onclick=async()=>{
+ const text=$("inp").value.trim(),st=$("status"),btn=$("go");
+ st.className="status";if(!text){st.textContent="Please paste a Korean message first.";st.classList.add("error");return}
+ btn.disabled=true;st.textContent="AI is carefully reading your message…";$("out").hidden=true;
+ try{
+  const resp=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang:$("lang").value,mode:$("mode").value})});
+  const data=await resp.json().catch(()=>({error:"The server returned an unreadable response."}));
+  if(!resp.ok)throw new Error(data.error||("Server error "+resp.status)+(data.upstreamStatus?" (Google "+data.upstreamStatus+")":""));
+  if(data.error)throw new Error(data.error);
+  if(!data.summary||!Array.isArray(data.words)||!Array.isArray(data.quiz))throw new Error("AI response format was incomplete.");
+  last=data;render(data);saveHistory(text,data);st.textContent="Analysis complete. Check the important actions below.";st.classList.add("ok");
+ }catch(e){st.textContent=e.message||"Something went wrong. Please try again.";st.classList.add("error")}
+ finally{btn.disabled=false}
+};
+$("copy").onclick=async()=>{if(!last)return;const txt="Summary:\n"+last.summary+"\n\nImportant:\n"+$("actionsText").textContent+"\n\nWords:\n"+last.words.map(w=>w.ko+" — "+w.meaning).join("\n")+"\n\nQuiz:\n"+last.quiz.map((q,i)=>(i+1)+". "+q.question+" → "+q.answer).join("\n");try{await navigator.clipboard.writeText(txt);toast("Result copied to clipboard")}catch{toast("Copy failed — select and copy manually")}};
+</script>
+</body>
+</html>
