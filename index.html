@@ -10,7 +10,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#080d1b;--surface:rgba(18,27,49,.78);--surface2:#151f38;--text:#f3f6ff;--muted:#a4b1ce;--line:rgba(174,194,255,.16);--primary:#8b7cff;--cyan:#55d9e8;--pink:#f28acb;--good:#67e5b1;--danger:#ff8195;--shadow:0 24px 80px rgba(0,0,0,.35)}
 :root[data-theme="light"]{color-scheme:light;--bg:#eef3ff;--surface:rgba(255,255,255,.82);--surface2:#f7f9ff;--text:#17213b;--muted:#65718d;--line:rgba(59,78,130,.15);--primary:#6958e8;--cyan:#079eb4;--pink:#d64da7;--good:#078c68;--danger:#d63f5c;--shadow:0 24px 70px rgba(52,67,112,.13)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
 body:before,body:after{content:"";position:fixed;z-index:-2;border-radius:50%;filter:blur(80px);opacity:.33;pointer-events:none}
 body:before{width:480px;height:480px;top:-160px;left:-140px;background:#624be8}
 body:after{width:520px;height:520px;right:-180px;top:32%;background:#087f9e}
@@ -239,7 +239,7 @@ $("go").onclick=async()=>{
  try{
   const resp=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang:$("lang").value,mode:$("mode").value})});
   const data=await resp.json().catch(()=>({error:"The server returned an unreadable response."}));
-  if(!resp.ok)throw new Error(data.error||("Server error "+resp.status)+(data.upstreamStatus?" (Google "+data.upstreamStatus+")":""));
+  if(!resp.ok)throw new Error((data.error||("Server error "+resp.status))+(data.upstreamStatus?" (Google "+data.upstreamStatus+")":""));
   if(data.error)throw new Error(data.error);
   if(!data.summary||!Array.isArray(data.words)||!Array.isArray(data.quiz))throw new Error("AI response format was incomplete.");
   last=data;render(data);saveHistory(text,data);st.textContent="Analysis complete. Check the important actions below.";st.classList.add("ok");
