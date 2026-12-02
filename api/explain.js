@@ -1,5 +1,3 @@
-// KoreanEasy serverless AI endpoint for Vercel.
-// Keep GEMINI_API_KEY in Vercel Environment Variables only.
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -60,38 +58,56 @@ Rules:
 Korean message:
 """${text}"""`;
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const models = [
+    process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash"
+  ];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const requestBody = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.25,
+      maxOutputTokens: 1800
+    }
+  });
 
   try {
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.25,
-          maxOutputTokens: 1800
-        }
-      })
-    });
+    let upstream, raw, model;
 
-    const raw = await upstream.text();
+    // Try each model up to 2 times; retry only on temporary errors.
+    outer:
+    for (const m of models) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        model = m;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+        upstream = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: requestBody
+        });
+        raw = await upstream.text();
+
+        if (upstream.ok) break outer;
+
+        console.error("Gemini upstream failure", {
+          status: upstream.status,
+          model: m,
+          attempt,
+          body: raw.slice(0, 1000)
+        });
+
+        const temporary = [429, 500, 503].includes(upstream.status);
+        if (!temporary) continue outer; // 404/400/403: try the next model instead of retrying
+        if (attempt < 2) await sleep(1200);
+      }
+    }
+
     if (!upstream.ok) {
-      // Log the provider response server-side for diagnosis; never log the API key.
-      console.error("Gemini upstream failure", {
-        status: upstream.status,
-        body: raw.slice(0, 2000),
-        model
-      });
-      const status = upstream.status === 429 ? 503 : 502;
-      return res.status(status).json({
-        error: upstream.status === 429
-          ? "The AI usage limit has been reached. Please try again later."
+      const busy = [429, 500, 503].includes(upstream.status);
+      return res.status(busy ? 503 : 502).json({
+        error: busy
+          ? "The AI is very busy right now. Please try again in a minute."
           : "The AI provider could not complete the request.",
         upstreamStatus: upstream.status
       });
@@ -105,8 +121,7 @@ Korean message:
       return res.status(502).json({ error: "The AI provider returned an unreadable response." });
     }
 
-    const candidate = payload?.candidates?.[0];
-    const output = candidate?.content?.parts?.map(part => part.text || "").join("") || "";
+    const output = payload?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("") || "";
     if (!output) {
       console.error("Gemini returned no text", JSON.stringify(payload).slice(0, 1500));
       return res.status(502).json({ error: "The AI returned an empty response. Please try again." });
@@ -120,11 +135,7 @@ Korean message:
       return res.status(502).json({ error: "The AI response format was invalid. Please try again." });
     }
 
-    if (
-      typeof result.summary !== "string" ||
-      !Array.isArray(result.words) ||
-      !Array.isArray(result.quiz)
-    ) {
+    if (typeof result.summary !== "string" || !Array.isArray(result.words) || !Array.isArray(result.quiz)) {
       console.error("Gemini response missing required fields.");
       return res.status(502).json({ error: "The AI response was incomplete. Please try again." });
     }
@@ -135,6 +146,7 @@ Korean message:
     result.words = result.words.slice(0, 5);
     result.quiz = result.quiz.slice(0, 3);
 
+    console.log("Gemini success with model:", model);
     return res.status(200).json(result);
   } catch (error) {
     console.error("KoreanEasy function error:", error?.stack || error);
